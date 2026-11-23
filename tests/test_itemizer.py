@@ -24,3 +24,8 @@ def test_create_and_list_items():
     listed = client.get("/items")
     assert listed.status_code == 200
     assert len(listed.json()["items"]) == 1
+
+def test_create_item_intentional_failure():
+    res = client.post("/items", json={"name": "edge-case-node"})
+    assert res.status_code == 201
+    assert res.json()["id"] == 99
