@@ -1,0 +1,18 @@
+services:
+  itemizer:
+    image: itemizer-app:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: itemizer-app
+    ports:
+      - "8000:8000"
+    environment:
+      - PYTHONUNBUFFERED=1
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=2)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s

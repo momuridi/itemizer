@@ -1,0 +1,46 @@
+stages:
+  - verify
+  - package
+
+default:
+  image: python:3.12-slim
+  cache:
+    key: poetry-$CI_COMMIT_REF_SLUG
+    paths:
+      - .cache/pip/
+      - .cache/pypoetry/
+      - .venv/
+
+variables:
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+  POETRY_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pypoetry"
+  POETRY_VIRTUALENVS_IN_PROJECT: "true"
+
+lint_and_test:
+  stage: verify
+  before_script:
+    - pip install --cache-dir "$PIP_CACHE_DIR" "poetry>=2.0.0"
+    - poetry install --no-interaction
+  script:
+    - poetry run ruff check .
+    - poetry run pytest --junitxml=report.xml
+  artifacts:
+    when: always
+    reports:
+      junit: report.xml
+    paths:
+      - report.xml
+
+docker_build:
+  stage: package
+  image:
+    name: gcr.io/kaniko-project/executor:v1.23.2-debug
+    entrypoint: [""]
+  cache: {}
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  script:
+    - /kaniko/executor
+      --context "${CI_PROJECT_DIR}"
+      --dockerfile "${CI_PROJECT_DIR}/Dockerfile"
+      --no-push
