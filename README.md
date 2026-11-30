@@ -1,8 +1,9 @@
-# `ruhl.itemizer`
+# `Itemizer`
 
-FastAPI-basierter HTTP-Service zur Verwaltung und Validierung von Items mit automatischer ID-Vergabe, paketiert als interne RUHL-Bibliothek.
+A FastAPI based HTTP-Service to manage and validate items using automatic incremental ID.
+The goal of the project is to containerize the project using Docker and automatically deploy using CI/CD Pipelines.
 
-## Projektstruktur
+## Project Structure
 
 ```text
 itemizer/
